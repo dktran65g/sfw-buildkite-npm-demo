@@ -1,0 +1,14 @@
+# Runs only on the Elastic CI Stack agents inside the CI VPC, which send npm through the
+# Socket Firewall (npm_config_registry + demo CA come from the agent boot script).
+agents:
+  queue: default
+  stack: socket-firewall-demo-buildkite
+
+steps:
+  - label: ":npm: install through Socket Firewall + test"
+    command: sh .buildkite/ci.sh
+    plugins:
+      - docker#v5.15.0:
+          image: node:22-alpine
+          volumes: ["/etc/socket-firewall:/etc/socket-firewall:ro"]
+          environment: [npm_config_registry, NODE_EXTRA_CA_CERTS]
