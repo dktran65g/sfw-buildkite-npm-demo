@@ -1,14 +1,19 @@
-const { test, before, after } = require("node:test");
-const assert = require("node:assert/strict");
-const app = require("../src/app");
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { serve } from "@hono/node-server";
+import app from "../src/app.js";
 
 let server;
 let base;
 
+// Real HTTP server on a random port, same as `npm start`.
 before(async () => {
-  server = app.listen(0);
-  await new Promise((resolve) => server.once("listening", resolve));
-  base = `http://127.0.0.1:${server.address().port}`;
+  await new Promise((resolve) => {
+    server = serve({ fetch: app.fetch, port: 0 }, (info) => {
+      base = `http://127.0.0.1:${info.port}`;
+      resolve();
+    });
+  });
 });
 
 after(() => server.close());

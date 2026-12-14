@@ -1,6 +1,7 @@
-const app = require("./app");
+import { serve } from "@hono/node-server";
+import app from "./app.js";
 
 const port = Number(process.env.PORT) || 3000;
-app.listen(port, () => {
-  console.log(`listening on http://localhost:${port}`);
+serve({ fetch: app.fetch, port }, (info) => {
+  console.log(`listening on http://localhost:${info.port}`);
 });
