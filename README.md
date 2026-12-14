@@ -1,7 +1,22 @@
 # sfw-buildkite-npm-demo
 
-Small Express + lodash app used to show Buildkite CI installing npm packages through the
+Small [Hono](https://hono.dev) + lodash app used to show Buildkite CI installing npm packages through the
 [Socket Firewall](https://docs.socket.dev) running on AWS ECS Fargate in a private CI VPC.
+
+## Why Hono and not Express
+
+The demo org's Socket policy blocks every `0.x` version (rule "Alerts in version 0.*"). Express 5
+depends on `cookie@0.7.x`, `forwarded@0.2.0` and `iconv-lite@0.7.x`, and `forwarded` and `iconv-lite`
+have never published a 1.x, so no override can get Express past that rule. Hono and
+`@hono/node-server` have no dependencies, so the whole install is three packages:
+
+| Package | Version |
+|---|---|
+| `hono` | 5.0.2 |
+| `@hono/node-server` | 2.1.11 |
+| `lodash` | 4.18.1 |
+
+Hono 5 is ESM-only and needs Node 22.12 or later, so the project uses `"type": "module"`.
 
 ## Branches
 

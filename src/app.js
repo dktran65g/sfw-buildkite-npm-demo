@@ -1,23 +1,21 @@
-const express = require("express");
-const _ = require("lodash");
+import { Hono } from "hono";
+import _ from "lodash";
 
-const app = express();
+const app = new Hono();
 
-app.get("/health", (req, res) => {
-  res.json({ status: "ok" });
-});
+app.get("/health", (c) => c.json({ status: "ok" }));
 
 // GET /stats?n=3,1,2  ->  { count, sum, mean, sorted }
-app.get("/stats", (req, res) => {
-  const numbers = String(req.query.n || "")
+app.get("/stats", (c) => {
+  const numbers = String(c.req.query("n") || "")
     .split(",")
     .filter((s) => s.trim() !== "")
     .map(Number)
     .filter((x) => Number.isFinite(x));
   if (numbers.length === 0) {
-    return res.status(400).json({ error: "pass numbers as ?n=1,2,3" });
+    return c.json({ error: "pass numbers as ?n=1,2,3" }, 400);
   }
-  res.json({
+  return c.json({
     count: numbers.length,
     sum: _.sum(numbers),
     mean: _.mean(numbers),
@@ -25,4 +23,4 @@ app.get("/stats", (req, res) => {
   });
 });
 
-module.exports = app;
+export default app;
